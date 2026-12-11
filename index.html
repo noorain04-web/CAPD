@@ -20,12 +20,13 @@
 <fieldset><legend>Standard screening tool selection</legend>
 <p>This India-focused prototype offers SCAP and an app-adapted BMQ-R draft in the child pathway, and SCAP-A in the adult pathway. Verify age and language suitability and use authorised versions/instructions for standardized administration. No checklist diagnoses CAPD.</p>
 <div class="grid two"><div class="field"><label for="screeningTool">Choose a screening instrument</label><select id="screeningTool">
-<option value="auto">Choose based on age (clinician confirms)</option>
+<option value="auto">Select a questionnaire to open its online form</option>
 <option value="SCAP">SCAP — child checklist (evidence mainly ages 8–13)</option>
 <option value="BMQ-R">BMQ-R — child pathway (adapted prompts; verify official form)</option>
 <option value="SCAP-A">SCAP-A — adult checklist (published evidence mainly ages 55–75)</option>
 </select></div><div class="field"><label>Age-based clinical guidance</label><div id="toolGuidance" class="callout" aria-live="polite">Enter age in Patient &amp; history, then select an authorised tool. No universally accepted screening method applies to every adult.</div></div></div>
-<p class="help">Use authorised SCAP, BMQ-R or SCAP-A forms and their official instructions for standardized administration. The embedded BMQ-R draft and the app's Hindi/Punjabi prompts are not verified verbatim or validated versions of the official instruments.</p>
+<div class="callout" style="margin:12px 0"><b>Complete the questionnaire online:</b> Select SCAP, BMQ-R or SCAP-A above. The complete item list will appear below this selector. Read each question and choose a response from its dropdown; the form calculates the score and displays the available interpretation automatically. Complete every item before using the total score. Responses are included in the clinical report and JSON export.</div>
+<p class="help">The SCAP and SCAP-A wording shown here is reconstructed from material available in the project conversation; some wording is adapted and is not verified as a verbatim official version. BMQ-R is an app-adapted draft. Use authorised forms and manuals for standardized administration. The app results are screening support, not a CAPD diagnosis.</p>
 <div id="scapPanel" class="callout" hidden></div>
 <div id="bmqChildPanel" class="callout" hidden></div>
 <div id="scapAPanel" class="callout" hidden></div>
