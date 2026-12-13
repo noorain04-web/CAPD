@@ -96,6 +96,14 @@
 <div class="field"><label for="stimulusNotes">Administration notes, device, headphones, environment, reliability</label><textarea id="stimulusNotes" placeholder="Record phone model, transducer, channel check, noise and any deviations."></textarea></div>
 <div class="actions"><button type="button" class="btn secondary" id="recordStimulusResponse">Save observation to case</button></div>
 <p class="small" id="stimulusStatus" aria-live="polite">No stimulus played yet. Generated stimuli are examples only; they are not official test items.</p>
+<div class="capd-workspace" id="stimulusTrialWorkspace">
+ <h3>Trial-by-trial response capture</h3>
+ <p class="small">After a generated list has played, enter each response and clinician-assigned score. Targets remain hidden unless you reveal the key. Scores are descriptive only; use the official manual for standardized scoring.</p>
+ <div class="actions"><button type="button" class="btn secondary" id="buildStimulusTrials">Prepare response rows from latest stimulus</button><button type="button" class="btn secondary" id="revealStimulusKey">Reveal generated target key</button></div>
+ <p class="small" id="stimulusTrialSummary" aria-live="polite">No trial rows prepared.</p>
+ <div class="capd-trials"><table><thead><tr><th>#</th><th>Generated target (hidden until revealed)</th><th>Patient response</th><th>Clinician score</th><th>Notes</th></tr></thead><tbody id="stimulusTrialRows"></tbody></table></div>
+ <div class="actions"><button type="button" class="btn" id="saveStimulusTrials">Save trial responses to case</button></div>
+</div>
 <p class="small"><b>Reference resources:</b> <a href="https://www.asha.org/practice-portal/clinical-topics/central-auditory-processing-disorder/" target="_blank" rel="noopener">ASHA CAPD assessment guidance</a> · <a href="https://www.ncrar.research.va.gov/CAPDWG/CAPDTestMeasures.asp" target="_blank" rel="noopener">NCRAR overview of test measures</a> · <a href="https://github.com/kelokko/ear-sync" target="_blank" rel="noopener">EarSync GitHub (temporal-processing training/demo, not diagnosis)</a> · <a href="https://github.com/ChaitLabUCL/HeadphoneCheck_Test" target="_blank" rel="noopener">HeadphoneCheck GitHub (channel/headphone research task, not CAPD test)</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10783812/" target="_blank" rel="noopener">Tablet-based CAP assessment research</a>.</p><div style="overflow-x:auto"><table id="stimulusRecords"><thead><tr><th>Task</th><th>Stimulus / condition</th><th>Response</th><th>Target / answer key</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
 </fieldset>
 
@@ -465,6 +473,40 @@ document.getElementById("recordStimulusResponse").addEventListener("click",()=>{
  document.getElementById("stimulusStatus").textContent=stimMsg("Observation saved to this case. It is descriptive only and does not establish or exclude CAPD.","अवलोकन इस केस में सहेजा गया। यह केवल वर्णनात्मक है और CAPD की पुष्टि या खंडन नहीं करता।","ਨਿਰੀਖਣ ਇਸ ਕੇਸ ਵਿੱਚ ਸੰਭਾਲਿਆ ਗਿਆ। ਇਹ ਸਿਰਫ਼ ਵਰਣਨਾਤਮਕ ਹੈ ਅਤੇ CAPD ਦੀ ਪੁਸ਼ਟੀ ਜਾਂ ਇਨਕਾਰ ਨਹੀਂ ਕਰਦਾ।");
  document.getElementById("stimulusResponse").value="";
 });
+
+let stimulusTrialRows=[],stimulusTrialKeyVisible=false,stimulusTrialHistory=[];
+function buildStimulusTrialRows(){
+ const meta=currentStimulusMeta||{},raw=String(meta.target||"").trim();
+ if(!raw){document.getElementById("stimulusTrialSummary").textContent="The latest task has no generated answer key. Use the clinician response recorder above.";return;}
+ const parts=raw.split(/\\s*\\|\\s*/).filter(Boolean);
+ stimulusTrialRows=parts.map((p,i)=>({index:i+1,target:p.replace(/^\\d+:/,"").trim(),response:"",score:"na",notes:""}));
+ stimulusTrialKeyVisible=false;renderStimulusTrialRows();
+ document.getElementById("stimulusTrialSummary").textContent=stimulusTrialRows.length+" response rows prepared from the latest generated list. Score each trial using the applicable task instructions.";
+}
+function renderStimulusTrialRows(){
+ const body=document.getElementById("stimulusTrialRows");if(!body)return;
+ body.innerHTML=stimulusTrialRows.map((t,i)=>'<tr><td>'+t.index+'</td><td>'+(stimulusTrialKeyVisible?esc(t.target):'Hidden')+'</td><td><input data-stim-response="'+i+'" value="'+esc(t.response)+'" placeholder="Verbatim response"></td><td><select data-stim-score="'+i+'"><option value="na" '+(t.score==="na"?"selected":"")+'>Not scored</option><option value="1" '+(t.score==="1"?"selected":"")+'>Correct</option><option value="0" '+(t.score==="0"?"selected":"")+'>Incorrect</option></select></td><td><input data-stim-note="'+i+'" value="'+esc(t.notes)+'" placeholder="Optional note"></td></tr>').join("");
+ body.querySelectorAll("[data-stim-response]").forEach(el=>el.addEventListener("input",()=>{stimulusTrialRows[Number(el.dataset.stimResponse)].response=el.value;}));
+ body.querySelectorAll("[data-stim-score]").forEach(el=>el.addEventListener("change",()=>{stimulusTrialRows[Number(el.dataset.stimScore)].score=el.value;updateStimulusTrialSummary();}));
+ body.querySelectorAll("[data-stim-note]").forEach(el=>el.addEventListener("input",()=>{stimulusTrialRows[Number(el.dataset.stimNote)].notes=el.value;}));
+ updateStimulusTrialSummary();
+}
+function updateStimulusTrialSummary(){
+ const scored=stimulusTrialRows.filter(x=>x.score!=="na"),correct=scored.filter(x=>x.score==="1").length,wrong=scored.length-correct;
+ document.getElementById("stimulusTrialSummary").textContent=stimulusTrialRows.length+" trials · "+scored.length+" scored · "+correct+" correct · "+wrong+" incorrect · "+(scored.length?(100*correct/scored.length).toFixed(1)+"% descriptive accuracy":"no scored responses");
+}
+document.getElementById("buildStimulusTrials")?.addEventListener("click",buildStimulusTrialRows);
+document.getElementById("revealStimulusKey")?.addEventListener("click",()=>{stimulusTrialKeyVisible=!stimulusTrialKeyVisible;renderStimulusTrialRows();document.getElementById("revealStimulusKey").textContent=stimulusTrialKeyVisible?"Hide generated target key":"Reveal generated target key";});
+document.getElementById("saveStimulusTrials")?.addEventListener("click",()=>{
+ if(!stimulusTrialRows.length){alert("Prepare trial rows first.");return;}
+ if(!stimulusTrialRows.some(x=>x.response.trim()||x.score!=="na")){alert("Enter at least one response or score.");return;}
+ const meta=currentStimulusMeta||{};
+ stimulusTrialHistory.push({type:meta.type||"unknown",descriptor:meta.descriptor||"",playedAt:meta.playedAt||"",trials:stimulusTrialRows.map(x=>({...x})),savedAt:new Date().toISOString()});
+ const scored=stimulusTrialRows.filter(x=>x.score!=="na"),correct=scored.filter(x=>x.score==="1").length;
+ document.getElementById("stimulusTrialSummary").textContent="Saved "+stimulusTrialRows.length+" trial responses to this case · "+correct+"/"+scored.length+" correct among scored trials. Descriptive only.";
+ if(typeof capdTrials!=="undefined"){stimulusTrialRows.forEach(x=>capdTrials.push({test:meta.type||"Generated stimulus",domain:"Clinician-selected auditory process",ear:"As configured in stimulus task",target:stimulusTrialKeyVisible?x.target:"Hidden from response table",response:x.response,score:x.score,notes:x.notes,time:new Date().toISOString()}));if(typeof capdRenderTrials==="function")capdRenderTrials();}
+});
+
 renderStimulusGuide();
 function addRow(d="",t="",c="",r="",z="",n=""){let tr=document.createElement("tr");tr.innerHTML='<td><select class="tdomain"><option value="">Select domain</option>'+domains.map(x=>'<option '+(x===d?'selected':'')+'>'+esc(x)+'</option>').join("")+'</select></td><td><input class="ttest" value="'+esc(t)+'" placeholder="Test name"></td><td><input class="tcond" value="'+esc(c)+'" placeholder="Ear / condition"></td><td><input class="traw" value="'+esc(r)+'" placeholder="Score"></td><td><input class="tz" type="number" step=".1" value="'+esc(z)+'" placeholder="e.g. -2.1"></td><td><input class="tnorm" value="'+esc(n)+'" placeholder="Age norm / notes"></td>';document.querySelector("#tests tbody").appendChild(tr);}
 function central(){return [...document.querySelectorAll("#tests tbody tr")].map(tr=>({domain:tr.querySelector(".tdomain").value,test:tr.querySelector(".ttest").value,condition:tr.querySelector(".tcond").value,raw:tr.querySelector(".traw").value,z:tr.querySelector(".tz").value,norm:tr.querySelector(".tnorm").value})).filter(x=>x.domain||x.test||x.raw||x.z||x.norm);}
@@ -1086,7 +1128,7 @@ document.getElementById("capdSaveTestSummary")?.addEventListener("click",()=>{
 document.getElementById("capdTestName")?.addEventListener("change",capdRenderTrials);
 document.getElementById("capdEar")?.addEventListener("change",capdRenderTrials);
 const capdOriginalData=data;
-data=function(){const d=capdOriginalData();d.central.trialResponses=capdTrials.slice();d.central.evidenceSynthesis=document.getElementById("capdEvidenceSynthesis")?.innerText||"";d.classification={presentationType:document.getElementById("capdPresentationType")?.value||"Not classified",evidenceStatus:document.getElementById("capdAetiologyStatus")?.value||"Not assessed",rationale:document.getElementById("capdAetiologyRationale")?.value||""};return d;};
+data=function(){const d=capdOriginalData();d.central.trialResponses=capdTrials.slice();d.central.generatedStimulusTrials=stimulusTrialHistory.slice();d.central.evidenceSynthesis=document.getElementById("capdEvidenceSynthesis")?.innerText||"";d.classification={presentationType:document.getElementById("capdPresentationType")?.value||"Not classified",evidenceStatus:document.getElementById("capdAetiologyStatus")?.value||"Not assessed",rationale:document.getElementById("capdAetiologyRationale")?.value||""};return d;};
 const capdOriginalGenerate=generate;
 generate=function(){capdRenderSynthesis();capdOriginalGenerate();const d=data(),rows=d.central.trialResponses||[];const html=rows.length?'<div class="report-section"><h2>Structured central-test response record</h2><table><tr><th>Test</th><th>Domain</th><th>Ear</th><th>Target</th><th>Patient response</th><th>Score</th><th>Notes</th></tr>'+rows.map(t=>'<tr><td>'+esc(t.test)+'</td><td>'+esc(t.domain)+'</td><td>'+esc(t.ear)+'</td><td>'+esc(t.target)+'</td><td>'+esc(t.response)+'</td><td>'+esc(t.score==="na"?"Not scorable":t.score==="1"?"Correct":"Incorrect")+'</td><td>'+esc(t.notes)+'</td></tr>').join("")+'</table><p>'+esc(d.central.evidenceSynthesis)+'</p></div>':'<div class="report-section"><h2>Structured central-test response record</h2><p>No trial-level responses recorded in this module.</p></div>';const cls=d.classification||{};const clsHtml='<div class="report-section"><h2>Clinical presentation / aetiology framework</h2><p><b>Clinician-entered category:</b> '+esc(cls.presentationType||"Not classified")+'</p><p><b>Evidence status:</b> '+esc(cls.evidenceStatus||"Not assessed")+'</p><p><b>Rationale:</b> '+esc(cls.rationale||"Not recorded")+'</p><p>Categories are clinical context descriptors, not algorithmic diagnoses.</p></div>';const preview=document.getElementById("preview");preview.innerHTML=preview.innerHTML.replace("</article>",html+clsHtml+"</article>");preview.dataset.report=preview.innerHTML;};
 capdRenderTrials();
