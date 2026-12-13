@@ -927,6 +927,9 @@ const scapATranslations={
 11:{hi:"ऐप के लिए अनुकूलित प्रश्न: क्या बोले गए अंकों या शब्दों को तुरंत दोहराने या याद करने में कठिनाई होती है?",pa:"ਐਪ ਲਈ ਅਨੁਕੂਲਿਤ ਸਵਾਲ: ਕੀ ਬੋਲੇ ਗਏ ਅੰਕਾਂ ਜਾਂ ਸ਼ਬਦਾਂ ਨੂੰ ਤੁਰੰਤ ਦੁਹਰਾਉਣ ਜਾਂ ਯਾਦ ਕਰਨ ਵਿੱਚ ਮੁਸ਼ਕਲ ਹੁੰਦੀ ਹੈ?"},
 12:{hi:"क्या आसपास होने वाली अन्य गतिविधियों से सुनते समय आपका ध्यान आसानी से भटक जाता है?",pa:"ਕੀ ਆਲੇ-ਦੁਆਲੇ ਹੋ ਰਹੀਆਂ ਹੋਰ ਗਤੀਵਿਧੀਆਂ ਕਾਰਨ ਸੁਣਦੇ ਸਮੇਂ ਤੁਹਾਡਾ ਧਿਆਨ ਆਸਾਨੀ ਨਾਲ ਭਟਕ ਜਾਂਦਾ ਹੈ?"}
 };
+// SCAP-A language helpers. Keep the argument order explicit: English, Hindi, Punjabi.
+function scapAUi(en,hi,pa){return uiLanguage==="hi"?(hi||en):uiLanguage==="pa"?(pa||en):en;}
+function scapADomainLabel(domain){return scapDomainText(domain);}
 function renderSCAPA(){
  const panel=document.getElementById("scapAPanel");if(!panel)return;
  // Keep the complete SCAP-A form visible in the screening section at all times.
