@@ -70,25 +70,54 @@
 <fieldset id="phoneStimulusLab"><legend>Synthetic research stimulus lab — protocol-inspired signals and clinician-provided recordings</legend>
 <p class="help">Synthetic research mode. Generated tasks approximate selected published acoustic parameters and task structures; they are not standardized CAPD tests, have no diagnostic norms and must not be used for clinical diagnosis. A phone cannot control calibrated dB HL, transducer response or room noise. Use official, authorised stimuli and calibrated clinical equipment for diagnostic testing.</p>
 <div class="callout warn" id="protocolAudit">Protocol audit: these are not exact copies of standardized test batteries. The gap demo uses a GIN-inspired timing/list structure from published descriptions, but remains uncalibrated and non-standardized. Pitch patterns use 3 practice plus 30 test sequences inspired by published FPT procedures, but stereo panning and browser-generated tones are not equivalent to official calibrated monaural recordings. Dichotic tones are not dichotic speech. Virtual panning is not real-world localization. The binaural demo is not an official MLD procedure. Use each test's authorized manual, stimulus set, calibrated equipment and appropriate norms for clinical administration.</div>
+<div class="field" id="stimulusSourceStep">
+ <label for="stimulusSourceMode">Step 1 — How would you like to provide the stimuli?</label>
+ <select id="stimulusSourceMode">
+  <option value="">Choose stimulus source first…</option>
+  <option value="generated">Generate signals in the app</option>
+  <option value="upload">Upload my own authorised test stimuli</option>
+ </select>
+ <p class="small">Choose the stimulus source first. The test list will appear next.</p>
+</div>
+<div class="callout" id="stimulusTestStep" hidden>
+ <b>Step 2 — Select the test</b>
+ <p class="small">Tests are grouped by stimulus type. The selected interface language controls generated speech language.</p>
+</div>
 <div class="grid two">
-<div class="field"><label for="stimulusType">Task / auditory domain</label><select id="stimulusType">
+<div class="field" id="stimulusTaskWrap" hidden><label for="stimulusType">Step 2 — Select test / auditory domain</label><select id="stimulusType">
+<optgroup label="Tonal tests">
 <option value="discrimination">Auditory discrimination — tone pair (pilot)</option>
-<option value="pattern">Auditory pattern recognition — 3-tone sequence (pilot)</option>
-<option value="gap">GIN-inspired gap-in-noise (synthetic research list)</option><option value="rgdt">RGDT-inspired pure-tone gap detection (synthetic research list)</option><option value="duration">Duration Pattern Test (synthetic research list)</option>
-<option value="dichotic">Dichotic tones — channel demonstration</option><option value="dichoticDigits">Dichotic Digits — generated speech pilot</option><option value="dichoticCV">Dichotic CV — generated syllable pilot</option><option value="competing">Competing sentences — generated speech pilot</option><option value="filtered">Filtered speech — generated speech / local audio</option><option value="compressed">Time-compressed speech — generated speech / local audio</option><option value="binauralFusion">Binaural fusion — generated speech pilot</option>
-<option value="speechnoise">Speech-in-noise — load an authorised local recording</option>
-<option value="spin">SPIN-style speech-in-noise — original English / Hindi / Punjabi practice items</option>
+<option value="pattern">Frequency pattern recognition — 3-tone sequence (pilot)</option>
+<option value="duration">Duration Pattern Test (synthetic research list)</option>
+<option value="rgdt">RGDT-inspired pure-tone gap detection (synthetic research list)</option>
+<option value="dichotic">Dichotic tones — channel demonstration</option>
 <option value="localization">Sound localization — phone not suitable for clinical testing</option>
+</optgroup>
+<optgroup label="Speech tests">
+<option value="dichoticDigits">Dichotic Digits — generated speech pilot</option>
+<option value="dichoticCV">Dichotic CV — generated syllable pilot</option>
+<option value="competing">Competing sentences — generated speech pilot</option>
+<option value="filtered">Filtered speech — generated speech / local audio</option>
+<option value="compressed">Time-compressed speech — generated speech / local audio</option>
+<option value="binauralFusion">Binaural fusion — generated speech pilot</option>
+<option value="spin">SPIN-style speech-in-noise — original practice items</option>
+</optgroup>
+<optgroup label="Noise tests">
+<option value="gap">GIN-inspired gap-in-noise (synthetic research list)</option>
+<option value="speechnoise">Speech-in-noise — authorised speech recording + noise</option>
 <option value="binaural">Binaural interaction / MLD — calibrated stimulus required</option>
+</optgroup>
+<optgroup label="Other">
 <option value="other">Other clinician-selected task — load authorised audio</option>
+</optgroup>
 </select></div>
-<div class="field"><label for="stimulusFile">Local audio file (optional; remains on this device)</label><input id="stimulusFile" type="file" accept="audio/*"><p class="small" id="stimulusFileName">No file selected.</p></div>
-<div class="field"><label for="noiseMixLevel">Background noise mix (digital gain only; not calibrated SNR)</label><input id="noiseMixLevel" type="range" min="0" max="100" step="5" value="25"><p class="small"><span id="noiseMixValue">25%</span> digital noise gain for demonstrations only; this is not a dB HL or validated SNR control.</p></div>
+<div class="field" id="stimulusUploadWrap" hidden><label for="stimulusFile">Step 3 — Upload local audio stimulus (remains on this device)</label><input id="stimulusFile" type="file" accept="audio/*"><p class="small" id="stimulusFileName">No file selected.</p></div>
+<div class="field" id="noiseMixWrap"><label for="noiseMixLevel">Background noise mix (digital gain only; not calibrated SNR)</label><input id="noiseMixLevel" type="range" min="0" max="100" step="5" value="25"><p class="small"><span id="noiseMixValue">25%</span> digital noise gain for demonstrations only; this is not a dB HL or validated SNR control.</p></div>
 <div class="field" id="speechLangWrap" hidden><p class="small">Speech stimuli automatically follow the selected interface language: English, Hindi or Punjabi. No separate language selection is needed. Browser voice availability and pronunciation vary by device.</p></div><div class="field" id="spinLanguageWrap" hidden><p class="small">SPIN-style practice stimuli automatically follow the selected interface language. Original practice items; not standardized SPIN/SINCA materials.</p><button type="button" class="btn secondary" id="revealSpinTarget" hidden>Reveal answer key after response</button><p id="spinTargetAnswer" class="small" hidden></p></div>
 <div class="field" id="gapEarWrap" hidden><label for="gapEar">GIN / RGDT presentation ear</label><select id="gapEar"><option value="left">Left ear (stereo channel)</option><option value="right">Right ear (stereo channel)</option></select><p class="small">Stereo routing is a research convenience, not calibrated monaural presentation.</p></div><div class="field" id="patternEarWrap" hidden><label for="patternEar">Pitch-pattern presentation channel (stereo pilot only)</label><select id="patternEar"><option value="left">Left channel</option><option value="right">Right channel</option></select><p class="small">A 33-sequence FPT-inspired list will play: 3 practice patterns then 30 test patterns, with 6 seconds between patterns. The phone channel is not audiometrically calibrated.</p></div>
 </div>
 <div class="callout" id="stimulusGuide" aria-live="polite"></div>
-<div class="actions"><button type="button" class="btn" id="generateStimulus">Generate and play research stimulus</button><button type="button" class="btn secondary" id="playUploadedStimulus">Play selected audio</button><button type="button" class="btn secondary" id="stopStimulus">Stop audio</button><button type="button" class="btn secondary" id="gapHitButton" hidden>I heard a gap</button></div>
+<div class="actions"><button type="button" class="btn" id="generateStimulus" hidden>Generate and play research stimulus</button><button type="button" class="btn secondary" id="playUploadedStimulus" hidden>Play uploaded stimulus</button><button type="button" class="btn secondary" id="stopStimulus">Stop audio</button><button type="button" class="btn secondary" id="gapHitButton" hidden>I heard a gap</button></div>
 <div class="grid two">
 <div class="field"><label for="stimulusResponse">Participant response / observation</label><input id="stimulusResponse" placeholder="e.g. same/different, sequence, ear, words repeated"></div>
 <div class="field"><label for="stimulusCondition">Stimulus / condition details</label><input id="stimulusCondition" placeholder="e.g. gap parameter, file ID, ear, language"></div>
@@ -291,10 +320,14 @@ localization:{en:"Added substitute: randomized left/center/right virtual stereo 
 binaural:{en:"Added substitute: tone-in-correlated-noise demonstration with tone present/absent and nominal S0/Sπ phase. This illustrates the MLD principle only; it is not the official MLD procedure.",hi:"जोड़ा गया विकल्प: correlated noise में टोन मौजूद/अनुपस्थित और नाममात्र S0/Sπ फेज़ का प्रदर्शन। यह केवल MLD सिद्धांत दिखाता है, आधिकारिक MLD प्रक्रिया नहीं।",pa:"ਨਵਾਂ ਬਦਲ: correlated noise ਵਿੱਚ ਟੋਨ ਮੌਜੂਦ/ਗੈਰ-ਮੌਜੂਦ ਅਤੇ ਨਾਮਾਤਰ S0/Sπ ਫੇਜ਼ ਦਾ ਡੈਮੋ। ਇਹ ਸਿਰਫ਼ MLD ਸਿਧਾਂਤ ਦਿਖਾਉਂਦਾ ਹੈ, ਅਧਿਕਾਰਤ MLD ਪ੍ਰਕਿਰਿਆ ਨਹੀਂ।"}
 };
 function renderStimulusGuide(){
- const key=document.getElementById("stimulusType").value,lang=stimulusLang(),g=stimulusGuideText[key][lang]||stimulusGuideText[key].en;
+ const mode=document.getElementById("stimulusSourceMode").value,key=document.getElementById("stimulusType").value,lang=stimulusLang();
+ const ready=!!mode;document.getElementById("stimulusTestStep").hidden=!ready;document.getElementById("stimulusTaskWrap").hidden=!ready;document.getElementById("stimulusUploadWrap").hidden=mode!=="upload";document.getElementById("noiseMixWrap").hidden=mode!=="generated";
+ document.getElementById("generateStimulus").hidden=mode!=="generated";document.getElementById("playUploadedStimulus").hidden=mode!=="upload";
+ if(!ready){document.getElementById("stimulusGuide").innerHTML=esc("Choose whether to generate signals or upload authorised stimuli to continue.");return;}
+ const g=stimulusGuideText[key][lang]||stimulusGuideText[key].en;
  document.getElementById("spinLanguageWrap").hidden=key!=="spin";document.getElementById("speechLangWrap").hidden=!["dichoticDigits","dichoticCV","competing","filtered","compressed","speechnoise","binauralFusion"].includes(key);document.getElementById("patternEarWrap").hidden=key!=="pattern"&&key!=="duration";document.getElementById("gapEarWrap").hidden=!(key==="gap"||key==="rgdt");document.getElementById("revealSpinTarget").hidden=!(key==="spin"||key==="pattern"||key==="discrimination"||key==="rgdt"||key==="duration");document.getElementById("revealSpinTarget").disabled=["pattern","discrimination","rgdt","duration"].includes(key)&&!patternProtocolDone;document.getElementById("spinTargetAnswer").hidden=true;document.getElementById("spinTargetAnswer").textContent="";document.getElementById("gapHitButton").hidden=key!=="gap"||!gapProtocolActive;
  const supplement=stimulusSubstituteNotes[key];document.getElementById("stimulusGuide").innerHTML="<b>"+esc(g[0])+"</b><p>"+esc(g[1])+"</p><p>"+esc(g[2])+"</p>"+(supplement?"<p><b>"+esc(stimMsg("Phone pilot substitute:", "फोन पायलट विकल्प:", "ਫ਼ੋਨ ਪਾਇਲਟ ਬਦਲ:"))+"</b> "+esc(supplement[lang]||supplement.en)+"</p>":"");
- const canGenerate=["discrimination","pattern","gap","rgdt","duration","dichotic","dichoticDigits","dichoticCV","competing","filtered","compressed","speechnoise","spin","localization","binaural","binauralFusion"].includes(key);
+ const canGenerate=["discrimination","pattern","gap","rgdt","duration","dichotic","dichoticDigits","dichoticCV","competing","filtered","compressed","spin","localization","binaural","binauralFusion"].includes(key);
  document.getElementById("generateStimulus").disabled=!canGenerate;
  document.getElementById("generateStimulus").textContent=canGenerate?({en:"Generate and play pilot stimulus",hi:"शोध स्टिम्युलस बनाएँ और चलाएँ",pa:"ਖੋਜ ਸਟਿਮੁਲਸ ਬਣਾਓ ਅਤੇ ਚਲਾਓ"}[lang]):({en:"No generated stimulus for this task",hi:"इस कार्य के लिए स्टिम्युलस नहीं बनाया जाता",pa:"ਇਸ ਕੰਮ ਲਈ ਸਟਿਮੁਲਸ ਨਹੀਂ ਬਣਾਇਆ ਜਾਂਦਾ"}[lang]);
  document.getElementById("noiseMixValue").textContent=document.getElementById("noiseMixLevel").value+"%";
@@ -447,8 +480,9 @@ document.getElementById("revealSpinTarget").addEventListener("click",()=>{const 
 document.getElementById("gapHitButton").addEventListener("click",()=>{if(gapProtocolActive&&!gapPracticeActive&&stimulusAudioContext){const now=stimulusAudioContext.currentTime,e=gapTrialEvents.filter(x=>!x.responded&&now>=x.at&&now<=x.at+1).sort((a,b)=>Math.abs(now-a.at)-Math.abs(now-b.at))[0];if(e){e.responded=true;gapTapCount++;}else gapFalsePositives++;document.getElementById("stimulusStatus").textContent=stimMsg("Detections "+gapTapCount+"; false alarms "+gapFalsePositives,"पहचान "+gapTapCount+"; गलत प्रतिक्रियाएँ "+gapFalsePositives,"ਪਛਾਣ "+gapTapCount+"; ਗਲਤ ਜਵਾਬ "+gapFalsePositives);}});
 
 
-document.getElementById("stimulusType").addEventListener("change",renderStimulusGuide);
-document.getElementById("generateStimulus").addEventListener("click",()=>playGeneratedStimulus(document.getElementById("stimulusType").value));
+document.getElementById("stimulusSourceMode").addEventListener("change",()=>{stopStimulusAudio();document.getElementById("stimulusFile").value="";if(uploadedAudioUrl)URL.revokeObjectURL(uploadedAudioUrl);uploadedAudioUrl=null;uploadedAudio=null;document.getElementById("stimulusFileName").textContent="No file selected.";currentStimulusMeta=null;renderStimulusGuide();});
+document.getElementById("stimulusType").addEventListener("change",()=>{stopStimulusAudio();currentStimulusMeta=null;renderStimulusGuide();});
+document.getElementById("generateStimulus").addEventListener("click",()=>{if(document.getElementById("stimulusSourceMode").value!=="generated")return;playGeneratedStimulus(document.getElementById("stimulusType").value);});
 document.getElementById("stopStimulus").addEventListener("click",()=>{stopStimulusAudio();document.getElementById("stimulusStatus").textContent=stimMsg("Audio stopped.","ऑडियो रोक दिया गया।","ਆਡੀਓ ਰੋਕ ਦਿੱਤਾ ਗਿਆ।");});
 document.getElementById("stimulusFile").addEventListener("change",e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -459,6 +493,7 @@ document.getElementById("stimulusFile").addEventListener("change",e=>{
  document.getElementById("stimulusCondition").value="Local audio file: "+file.name;
 });
 document.getElementById("playUploadedStimulus").addEventListener("click",()=>{
+ if(document.getElementById("stimulusSourceMode").value!=="upload"){document.getElementById("stimulusStatus").textContent="Choose upload mode first.";return;}
  if(!uploadedAudio){document.getElementById("stimulusStatus").textContent=stimMsg("Select a local audio file first.","पहले स्थानीय ऑडियो फ़ाइल चुनें।","ਪਹਿਲਾਂ ਸਥਾਨਕ ਆਡੀਓ ਫ਼ਾਈਲ ਚੁਣੋ।");return;}
  stopStimulusAudio();uploadedAudio.play().then(()=>{currentStimulusMeta={type:document.getElementById("stimulusType").value,descriptor:"Local file: "+(document.getElementById("stimulusFile").files[0]?.name||"audio"),playedAt:new Date().toISOString(),source:"clinician-provided local audio"};document.getElementById("stimulusStatus").textContent=stimMsg("Local audio playing. Follow the authorised test manual; this app does not standardize or score the recording.","स्थानीय ऑडियो चल रहा है। अधिकृत परीक्षण मैनुअल का पालन करें; ऐप रिकॉर्डिंग को मानकीकृत या स्कोर नहीं करता।","ਸਥਾਨਕ ਆਡੀਓ ਚੱਲ ਰਿਹਾ ਹੈ। ਅਧਿਕਾਰਤ ਟੈਸਟ ਮੈਨੂਅਲ ਦੀ ਪਾਲਣਾ ਕਰੋ; ਇਹ ਐਪ ਰਿਕਾਰਡਿੰਗ ਨੂੰ ਮਿਆਰੀ ਜਾਂ ਸਕੋਰ ਨਹੀਂ ਕਰਦੀ।");}).catch(()=>{document.getElementById("stimulusStatus").textContent=stimMsg("Audio playback was blocked. Tap Play selected audio again.","ऑडियो प्लेबैक रुक गया। फिर से ‘चुना हुआ ऑडियो चलाएँ’ दबाएँ।","ਆਡੀਓ ਪਲੇਬੈਕ ਰੁਕ ਗਿਆ। ਮੁੜ ‘ਚੁਣਿਆ ਆਡੀਓ ਚਲਾਓ’ ਦਬਾਓ।");});
 });
