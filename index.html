@@ -929,7 +929,8 @@ const scapATranslations={
 };
 function renderSCAPA(){
  const panel=document.getElementById("scapAPanel");if(!panel)return;
- const show=v("screeningTool")==="SCAP-A";panel.hidden=!show;if(!show)return;
+ // Keep the complete SCAP-A form visible in the screening section at all times.
+ panel.hidden=false;
  const previous={};panel.querySelectorAll(".scapAAnswer").forEach(el=>previous[el.id]=el.value);
  const priorRespondent=v("scapARespondent")||"self";
  const respondentLabel=scapAUi("Respondent form","उत्तरदाता फॉर्म","ਜਵਾਬਦਾਤਾ ਫਾਰਮ");
@@ -945,21 +946,21 @@ function renderSCAPA(){
  const formOptions='<div class="field"><label for="scapARespondent">'+esc(respondentLabel)+'</label><select id="scapARespondent"><option value="self">'+esc(scapAUi("Self-report (adult)","स्वयं-रिपोर्ट (वयस्क)","ਸਵੈ-ਰਿਪੋਰਟ (ਬਾਲਗ)"))+'</option><option value="family"'+(priorRespondent==="family"?" selected":"")+'>'+esc(scapAUi("Family / caregiver report","परिवार / देखभालकर्ता रिपोर्ट","ਪਰਿਵਾਰ / ਦੇਖਭਾਲਕਰਤਾ ਰਿਪੋਰਟ"))+'</option></select></div>';
  const scoring=scapAUi("Scoring follows the published 2-point key: most symptom-present responses score 1; items 2 and 7 are positively worded and are reverse-scored (present = 0, absent = 1). Use the original instructions/manual and verify the key before standardized use.","प्रकाशित 2-अंक स्कोरिंग कुंजी के अनुसार अधिकांश लक्षण-मौजूद उत्तरों को 1 अंक मिलता है; प्रश्न 2 और 7 सकारात्मक रूप में हैं और उल्टे स्कोर होते हैं (मौजूद = 0, अनुपस्थित = 1)। मानकीकृत उपयोग से पहले मूल निर्देशों और स्कोरिंग कुंजी की पुष्टि करें।","ਪ੍ਰਕਾਸ਼ਿਤ 2-ਅੰਕ ਸਕੋਰਿੰਗ ਕੁੰਜੀ ਅਨੁਸਾਰ ਜ਼ਿਆਦਾਤਰ ਲੱਛਣ-ਮੌਜੂਦ ਜਵਾਬਾਂ ਨੂੰ 1 ਅੰਕ ਮਿਲਦਾ ਹੈ; ਸਵਾਲ 2 ਅਤੇ 7 ਸਕਾਰਾਤਮਕ ਰੂਪ ਵਿੱਚ ਹਨ ਅਤੇ ਉਲਟ ਸਕੋਰ ਹੁੰਦੇ ਹਨ (ਮੌਜੂਦ = 0, ਗੈਰ-ਮੌਜੂਦ = 1)। ਮਿਆਰੀ ਵਰਤੋਂ ਤੋਂ ਪਹਿਲਾਂ ਮੂਲ ਹਦਾਇਤਾਂ ਅਤੇ ਸਕੋਰਿੰਗ ਕੁੰਜੀ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।");
  panel.innerHTML='<h3>'+esc(scapAUi("SCAP-A — adult screening checklist","SCAP-A — वयस्क स्क्रीनिंग चेकलिस्ट","SCAP-A — ਬਾਲਗ ਸਕ੍ਰੀਨਿੰਗ ਚੈੱਕਲਿਸਟ"))+'</h3><div class="callout warn"><b>'+esc(scapAUi("Important:","महत्वपूर्ण:","ਜ਼ਰੂਰੀ:"))+'</b> '+esc(caution)+'</div><p><a href="https://www.journalofhearingscience.com/Screening-checklist-for-auditory-processing-nin-adults-SCAP-A-Development-and-preliminary,120593,0,2.html" target="_blank" rel="noopener">'+esc(scapAUi("Open original SCAP-A publication","मूल SCAP-A प्रकाशन खोलें","ਮੂਲ SCAP-A ਪ੍ਰਕਾਸ਼ਨ ਖੋਲ੍ਹੋ"))+'</a></p>'+formOptions+'<p><b>'+esc(scapAUi("Response options:","उत्तर विकल्प:","ਜਵਾਬ ਦੇ ਵਿਕਲਪ:"))+'</b> '+esc(scapAUi("Present / Absent","मौजूद / अनुपस्थित","ਮੌਜੂਦ / ਗੈਰ-ਮੌਜੂਦ"))+'</p><div class="callout">'+esc(scoring)+'</div>'+responses+'<div id="scapAResult" class="callout" aria-live="polite"></div>';
- panel.querySelectorAll(".scapAAnswer").forEach(el=>{if(previous[el.id]!==undefined)el.value=previous[el.id];el.addEventListener("change",updateSCAPAScore);});
+ panel.querySelectorAll(".scapAAnswer").forEach(el=>{if(previous[el.id]!==undefined)el.value=previous[el.id];el.addEventListener("change",()=>{const sel=document.getElementById("screeningTool");if(sel&&sel.value!=="SCAP-A"){sel.value="SCAP-A";sel.dispatchEvent(new Event("change"));}updateSCAPAScore();});});
  document.getElementById("scapARespondent").addEventListener("change",()=>{const vals={};panel.querySelectorAll(".scapAAnswer").forEach(el=>vals[el.id]=el.value);renderSCAPA();Object.entries(vals).forEach(([id,val])=>{const e=document.getElementById(id);if(e)e.value=val;});updateSCAPAScore();});
  updateSCAPAScore();
 }
 
 function collectSCAPA(){
  const panel=document.getElementById("scapAPanel");
- if(!panel||v("screeningTool")!=="SCAP-A")return {selected:false,answers:[],score:null,interpretation:"Not selected"};
+ if(!panel)return {selected:false,answers:[],score:null,interpretation:"Not available"};
  const respondent=v("scapARespondent")||"self";
  const answers=scapAItems.map(q=>{const response=v("scapAItem"+q.n),question=respondent==="family"?q.family:q.q;const awarded=response===""?null:response==="present"?q.presentScore:1-q.presentScore;return {item:q.n,domain:q.d,question,response,awardedScore:awarded,wordingStatus:q.status};});
  const completed=answers.every(a=>a.response!=="");
  const score=answers.reduce((sum,a)=>sum+(a.awardedScore===null?0:a.awardedScore),0);
  const positiveItems=answers.filter(a=>a.awardedScore===1).map(a=>a.item);
  const patientAge=Number(v("age"));const ageOutsideEvidence=!Number.isFinite(patientAge)||patientAge<50;const interpretation=!completed?"Incomplete — complete all 12 responses before interpreting":ageOutsideEvidence?"Raw symptom score recorded. The patient age is outside / not confirmed within the older-adult samples studied for SCAP-A; do not apply the ≥6/12 risk interpretation.":score>=6?"Screen-positive symptom count (≥6/12), using the app's symptom-oriented scoring key; clinician review and further assessment as appropriate.":"Below the app's ≥6/12 symptom-count prompt; this does not rule out auditory processing difficulty when concerns persist.";
- return {selected:true,respondent,versionLabel:"SCAP-A published self-report / family-report item set; electronic response capture; preliminary evidence, primarily adults aged 55–75",answers,completed,score:completed?score:null,positiveItems,interpretation};
+ return {selected:v("screeningTool")==="SCAP-A",respondent,versionLabel:"SCAP-A published self-report / family-report item set; electronic response capture; preliminary evidence, primarily adults aged 55–75",answers,completed,score:completed?score:null,positiveItems,interpretation};
 }
 function updateSCAPAScore(){
  const r=collectSCAPA(),el=document.getElementById("scapAResult");if(!el)return;
