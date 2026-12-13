@@ -282,7 +282,7 @@ function nextSpinItem(lang){
  }
  return spinItemQueues[lang].pop();
 }
-function stimulusLang(){return uiLanguage==="hi"?"hi":uiLanguage==="pa"?"pa":"en";} function speechTaskLang(){return stimulusLang();} function speakResearch(t,l,r=0.9,runId=stimulusRunId){return new Promise(done=>{if(runId!==stimulusRunId||!window.speechSynthesis){done(false);return;}const u=new SpeechSynthesisUtterance(t);u.lang=l==="hi"?"hi-IN":l==="pa"?"pa-IN":"en-IN";u.rate=r;let settled=false;const finish=()=>{if(settled)return;settled=true;clearTimeout(fallback);done(runId===stimulusRunId);};const fallback=setTimeout(finish,30000);u.onend=finish;u.onerror=finish;try{window.speechSynthesis.speak(u);}catch(e){finish();}});
+function stimulusLang(){return uiLanguage==="hi"?"hi":uiLanguage==="pa"?"pa":"en";} function speechTaskLang(){return stimulusLang();} function speakResearch(t,l,r=0.9,runId=stimulusRunId){return new Promise(done=>{if(runId!==stimulusRunId||!window.speechSynthesis){done(false);return;}const u=new SpeechSynthesisUtterance(t);u.lang=l==="hi"?"hi-IN":l==="pa"?"pa-IN":"en-IN";u.rate=r;let settled=false;const finish=()=>{if(settled)return;settled=true;clearTimeout(fallback);done(runId===stimulusRunId);};const fallback=setTimeout(finish,30000);u.onend=finish;u.onerror=finish;try{window.speechSynthesis.speak(u);}catch(e){finish();}});}
 function stimMsg(en,hi,pa){return uiLanguage==="hi"?hi:uiLanguage==="pa"?pa:en;}
 
 const stimulusSubstituteNotes={
