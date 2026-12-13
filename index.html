@@ -368,7 +368,7 @@ async function playGeneratedStimulus(type){
    seqs.forEach((seq,i)=>seq.split("").forEach((v,j)=>tone(1000,start+i*6+j*0.35,v==="L"?0.25:0.5,pan,0,0.09)));
    targetKey="Practice: "+practice.join(", ")+"; Test: "+test.join(", ");stimulusText="DPT-inspired 3 practice + 30 test patterns; 1000 Hz; 250/500 ms; 200 ms intertone interval; six patterns x5 randomized.";patternProtocolDone=false;document.getElementById("revealSpinTarget").disabled=true;stimulusTimers.push(setTimeout(()=>{patternProtocolDone=true;document.getElementById("revealSpinTarget").disabled=false;},seqs.length*6000));
    descriptor="DPT-inspired synthetic task: 3 practice +30 test; 1000 Hz, 250/500 ms tones, 200 ms interval, six sequences x5 randomized; "+document.getElementById("patternEar").value+" channel. Not standardized.";
-  else if(type==="dichotic"){
+  }else if(type==="dichotic"){
   tone(700,start,0.5,-1);tone(1200,start,0.5,1);
   descriptor="Simultaneous 700 Hz left / 1200 Hz right, 500 ms; stereo routing demo only, not a dichotic speech test.";
  }else if(type==="localization"){
